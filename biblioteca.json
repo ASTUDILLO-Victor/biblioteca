@@ -1,0 +1,66 @@
+{
+  "Materiales": [
+    {
+      "Id": "L001",
+      "Titulo": "Clean Code",
+      "Autor": "Robert Martin",
+      "Anio": 2008
+    },
+    {
+      "Id": "L002",
+      "Titulo": "The Pragmatic Programmer",
+      "Autor": "David Thomas",
+      "Anio": 1999
+    },
+    {
+      "Id": "R001",
+      "Titulo": "National Geographic",
+      "Autor": "NG Editorial",
+      "Anio": 2024
+    }
+  ],
+  "Usuarios": [
+    {
+      "Id": "U001",
+      "Nombre": "Victor",
+      "Email": "victor@mail.com",
+      "HistorialPrestamos": {
+        "U001": [
+          {
+            "Id": "L001",
+            "Titulo": "Clean Code",
+            "Autor": "Robert Martin",
+            "Anio": 2008
+          },
+          {
+            "Id": "L002",
+            "Titulo": "The Pragmatic Programmer",
+            "Autor": "David Thomas",
+            "Anio": 1999
+          }
+        ]
+      }
+    },
+    {
+      "Id": "U002",
+      "Nombre": "Ana",
+      "Email": "ana@mail.com",
+      "HistorialPrestamos": {
+        "U002": [
+          {
+            "Id": "L001",
+            "Titulo": "Clean Code",
+            "Autor": "Robert Martin",
+            "Anio": 2008
+          },
+          {
+            "Id": "L001",
+            "Titulo": "Clean Code",
+            "Autor": "Robert Martin",
+            "Anio": 2008
+          }
+        ]
+      }
+    }
+  ]
+}
