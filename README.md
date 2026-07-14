@@ -1,14 +1,14 @@
-# 🏥 TurnosApi
+# 📚 BibliotecaApp
 
-API REST para la gestión de turnos médicos, construida con **ASP.NET Core** y **PostgreSQL**, con un sistema completo de autenticación y autorización basado en roles y permisos gestionados desde base de datos.
+Sistema de gestión de biblioteca digital construido con **Clean Architecture** en .NET, con transacciones reales (Unit of Work), autenticación JWT y control de préstamos con reglas de negocio complejas.
 
 ## ✨ Características principales
 
-- 🔐 **Autenticación JWT completa**: Access Token, Refresh Token y Blacklist para logout seguro
-- 👥 **Roles y permisos dinámicos**: gestionados desde base de datos, no hardcodeados en el código
-- 🏗️ **Arquitectura en capas**: Controller → Service → Repository, con interfaces e inyección de dependencias
-- 📅 **Gestión de turnos médicos**: creación, consulta y cambio de estado con reglas de negocio reales
-- ✅ **Unit Tests**: cobertura de la lógica de negocio con xUnit y Moq
+- 🏛️ **Clean Architecture**: Domain, Application, Infrastructure y API completamente desacoplados
+- 🔄 **Unit of Work Pattern**: transacciones atómicas reales con Commit/Rollback
+- 🔐 **JWT completo**: Access Token, Refresh Token, Blacklist, roles y permisos desde BD
+- 📖 **Gestión de préstamos**: control de copias disponibles, límite de 3 préstamos activos por usuario
+- 🔗 **Relación muchos a muchos**: un libro puede tener varios autores y viceversa
 - 🐘 **PostgreSQL** con Entity Framework Core
 
 ## 🛠️ Stack tecnológico
@@ -18,24 +18,27 @@ API REST para la gestión de turnos médicos, construida con **ASP.NET Core** y 
 | ASP.NET Core 10 | Framework web / API REST |
 | Entity Framework Core | ORM |
 | PostgreSQL | Base de datos |
-| JWT Bearer | Autenticación |
+| JWT Bearer | Autenticación y autorización por Policies |
 | BCrypt.Net | Encriptación de contraseñas |
-| xUnit + Moq | Testing |
-| Swagger | Documentación interactiva de la API |
+| Clean Architecture | Domain / Application / Infrastructure / API |
+| Unit of Work | Transacciones atómicas |
 
 ## 📋 Funcionalidades
 
 ### Autenticación
-- Registro y login con contraseñas encriptadas (BCrypt)
-- Access Token (15 min) + Refresh Token (7 días) con rotación
-- Logout con invalidación de tokens (blacklist)
-- Roles: **Admin**, **Medico**, **Paciente**
+- Registro con transacción atómica (usuario + rol se crean juntos o no se crea nada)
+- Roles: **Admin**, **Bibliotecario**, **Lector**
+- JWT con permisos embebidos en el token
 
-### Turnos médicos
-- Crear turno validando disponibilidad del médico
-- Prevención de doble reserva en la misma fecha/hora
-- Cambio de estado (Programada, Completada, Cancelada)
-- Consulta de turnos propios y por médico
+### Gestión bibliotecaria
+- CRUD de autores, categorías y libros
+- Un libro puede tener múltiples autores (relación muchos a muchos)
+- Control de copias disponibles por libro
+
+### Préstamos
+- Validación de copias disponibles antes de prestar
+- Límite de 3 préstamos activos simultáneos por usuario
+- Devolución con restauración automática de copias
 
 ## 🚀 Cómo ejecutarlo
 
@@ -46,57 +49,48 @@ API REST para la gestión de turnos médicos, construida con **ASP.NET Core** y 
 ### Pasos
 
 \`\`\`bash
-git clone https://github.com/ASTUDILLO-Victor/TurnosApi.git
-cd TurnosApi
+git clone https://github.com/ASTUDILLO-Victor/BIBLIOTECAAPI.git
+cd BIBLIOTECAAPI
 
-# Configurar la cadena de conexión
-# Crea appsettings.Development.json con tu contraseña de PostgreSQL
+# Configurar appsettings.Development.json con tu contraseña de PostgreSQL
 
-# Aplicar migrations
-dotnet ef database update
-
-# Ejecutar
+cd BibliotecaApp.API
+dotnet ef database update --project ../BibliotecaApp.Infrastructure
 dotnet run
 \`\`\`
 
 Abre `http://localhost:PUERTO/swagger` para probar los endpoints.
 
-### Ejecutar los tests
-
-\`\`\`bash
-cd TurnosApi.Tests
-dotnet test
-\`\`\`
-
 ## 📁 Estructura del proyecto
 
 \`\`\`
-TurnosApi/
-├── src/
-│   ├── Controllers/
-│   ├── Services/
-│   ├── Repositories/
-│   ├── Models/
-│   │   ├── Entities/
-│   │   └── DTOs/
-│   └── Data/
-├── TurnosApi.Tests/
-├── Program.cs
-└── TurnosApi.csproj
+BibliotecaApp/
+├── BibliotecaApp.Domain/
+│   ├── Entities/
+│   └── Interfaces/
+├── BibliotecaApp.Application/
+│   ├── DTOs/
+│   └── Services/
+├── BibliotecaApp.Infrastructure/
+│   ├── Data/
+│   └── Repositories/
+└── BibliotecaApp.API/
+    ├── Controllers/
+    └── Middleware/
 \`\`\`
 
 ## 🔑 Endpoints principales
 
 | Verbo | Endpoint | Acceso |
 |---|---|---|
-| POST | `/api/auth/registro` | Público |
-| POST | `/api/auth/login` | Público |
-| POST | `/api/auth/logout` | Autenticado |
-| POST | `/api/auth/refresh` | Público |
-| GET | `/api/turnos` | ver_turnos |
-| POST | `/api/turnos` | gestionar_turnos |
-| PUT | `/api/turnos/{id}/estado` | gestionar_turnos |
-| GET | `/api/turnos/mis-turnos` | Autenticado |
+| POST | `/api/Auth/registro` | Público |
+| POST | `/api/Auth/login` | Público |
+| GET | `/api/Autores` | Público |
+| POST | `/api/Autores` | gestionar_autores |
+| GET | `/api/Libros` | Público |
+| POST | `/api/Libros` | gestionar_libros |
+| POST | `/api/Prestamos` | Autenticado |
+| PUT | `/api/Prestamos/{id}/devolver` | Autenticado |
 
 ## 👤 Autor
 
